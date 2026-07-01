@@ -1,0 +1,15 @@
+reference_image.HDI_fiducial_1_BL: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Survey_1x2_sensor\HDI_fiducial_1_BL.png"
+
+reference_image.HDI_fiducial_1_TR: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Survey_1x2_sensor\HDI_fiducial_1_TR.png"
+
+reference_image.HDI_fiducial_4_BL: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Survey_1x2_sensor\HDI_fiducial_4_BL.png"
+
+reference_image.HDI_fiducial_4_TR: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Survey_1x2_sensor\HDI_fiducial_4_TR.png"
+
+reference_image.ROC_fiducial_1_BL: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Survey_1x2_sensor\ROC_fiducial_1_BL.png"
+
+reference_image.ROC_fiducial_1_TR: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Survey_1x2_sensor\ROC_fiducial_1_TR.png"
+
+reference_image.ROC_fiducial_4_BL: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Survey_1x2_sensor\ROC_fiducial_4_BL.png"
+
+reference_image.ROC_fiducial_4_TR: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Survey_1x2_sensor\ROC_fiducial_4_TR.png"

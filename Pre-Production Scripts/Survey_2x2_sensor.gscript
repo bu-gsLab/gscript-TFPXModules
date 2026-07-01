@@ -1,0 +1,423 @@
+# This script is to survey a 2x2 sensor module.
+#
+# New version for pre-production module assembly, Spring 2025.
+#
+# Version 1.15 - April 29, 2025 - Copied from v1.15 of the 2x2 mockup survey script.
+#
+
+LOADCONFIG
+HOME
+SETLOG "LOG_Survey_2x2_Sensor.txt"
+PRINT "Survey_2x2_sensor Version 1.15 running"
+
+#
+#  These are determined from the Initial_Gantry_Survey script
+#  They should be read from the flex-config file
+#
+COPY $bolt_hole_origin {-83.365090,625.414110,92.520000}
+COPY $top_pin_2x2_hdi_launch {639.837066,512.329062,63.305000}
+COPY $bottom_pin_2x2_hdi_launch {639.681059,587.367708,63.222001}
+COPY $theta_2x2_hdi_launch 0.119119
+
+COPY $focus_1x2_hdi_launch 73.470000
+COPY $focus_1x2_chip_launch 73.470000
+COPY $focus_1x2_chuck_0 67.120000
+COPY $focus_1x2_chuck_1 67.074999
+COPY $focus_1x2_chuck_2 67.090000
+COPY $focus_1x2_chuck_3 67.085000
+COPY $focus_1x2_chuck_4 67.100000
+COPY $focus_2x2_hdi_launch 73.585000
+COPY $focus_2x2_chip_launch 73.510000
+COPY $focus_2x2_chuck_0 67.110000
+COPY $focus_2x2_chuck_1 67.200001
+COPY $focus_2x2_chuck_2 67.244999
+COPY $focus_2x2_chuck_3 67.340000
+COPY $focus_2x2_chuck_4 67.440000
+
+#
+#  These are measured using the Calibrate_GHCO script
+#  This is with the white suction cups
+#
+COPY $ghco {0.836778,101.910113,-3.984000}
+
+#
+#  These are measured using the Calibrate_2x2_Chuck_Offset script
+#
+COPY $top_pin_chuck_0 {490.192668,511.757598,60.800998}
+COPY $bottom_pin_chuck_0 {490.214198,586.774106,60.450998}
+COPY $theta_chuck_0 -0.152516
+
+COPY $top_pin_chuck_1 {490.427001,359.808888,61.431998}
+COPY $bottom_pin_chuck_1 {490.268051,434.820631,61.235821}
+COPY $theta_chuck_1 -0.011026
+
+COPY $top_pin_chuck_2 {565.066751,359.655781,61.311998}
+COPY $bottom_pin_chuck_2 {565.085218,434.585937,61.311999}
+COPY $theta_chuck_2 -0.146557
+
+COPY $top_pin_chuck_3 {639.902942,360.040864,61.395998}
+COPY $bottom_pin_chuck_3 {639.926172,435.028610,61.425998}
+COPY $theta_chuck_3 -0.150185
+
+COPY $top_pin_chuck_4 {714.713860,360.163151,61.508998}
+COPY $bottom_pin_chuck_4 {714.575644,435.058825,61.508998}
+COPY $theta_chuck_4 -0.026699 
+
+COPY $hdi_offset {-16.258398,32.280756,0.000000}
+COPY $hdi_angle 0.000000
+COPY $roc_thickness 0.155     # CROC v2 thickness (but should add thickness of dicing tape)
+COPY $hdi_thickness 0.555     # Height above assembly chuck to find the HDI bond pads
+
+COPY $bond_pad_1 {0.000000,-21.534,0.000000}
+COPY $bond_pad_2 {0.100000,-0.3,0.000000}
+COPY $bond_pad_3 {0.000000,0.3,0.000000}
+COPY $bond_pad_4 {0.100000,21.534,0.000000}
+COPY $bond_pad_5 {33.014,-21.534,0.000000}
+COPY $bond_pad_6 {33.114,-0.3,0.000000}
+COPY $bond_pad_7 {33.014,0.3,0.000000}
+COPY $bond_pad_8 {33.114,21.534,0.000000}
+
+COPY $safe_z 20.000
+COPY $close_z 2.000
+
+# this controls the position of the chip relative to the HDI
+COPY $wire_bond_length 2.000
+COPY $nominal_pad_1 {2.000,-0.150,0.00}
+COPY $nominal_pad_4 {2.100,0.000,0.00}
+COPY $nominal_pad_5 {-2.100,0.000,0.00}
+COPY $nominal_pad_8 {-2.000,0.150,0.00}
+
+SETVAC gantry_head_outer 0
+SETVAC gantry_head_inner 0
+
+@STEP_NOVAC CHOICEPOPUP $vac "Turn off vacuum on HDI pickup tool?" "Yes, continue" "No, leave it on"
+GOTOIFN @STEP_PROMPT $vac
+@STEP_WHICHVAC GETINTPOPUP $which "Which HDI pickup tool? (0-4)"
+GOTOIF @BAD_WEIGHT `$which<0`
+GOTOIF @BAD_WEIGHT `$which>4`
+PRINT "Turning off vacuum on 2x2 HDI pickup tool %d" $which
+SETVAC croc2x2_weight_{$which} 0
+GOTO @STEP_PROMPT
+@BAD_WEIGHT CHOICEPOPUP $trash "Bad number.  Try again." "Sorry" "My bad"
+GOTO @STEP_WHICHVAC
+
+@STEP_PROMPT GETINTPOPUP $station "Which assembly chuck? (0-4)"
+GOTOIF @DISPLAY_ERROR `$station<0`
+GOTOIF @STATION_0 `$station<1`
+GOTOIF @STATION_1 `$station<2`
+GOTOIF @STATION_2 `$station<3`
+GOTOIF @STATION_3 `$station<4`
+GOTOIF @STATION_4 `$station<5`
+@DISPLAY_ERROR CHOICEPOPUP $trash "Bad number. Try again." "Sorry" "My bad"
+GOTO @STEP_PROMPT
+@STATION_0 COPY $theta_chuck $theta_chuck_0
+COPY $top_pin_chuck $top_pin_chuck_0
+COPY $focus_chuck $focus_2x2_chuck_0
+GOTO @SURVEY_PART
+
+@STATION_1 COPY $theta_chuck $theta_chuck_1
+COPY $top_pin_chuck $top_pin_chuck_1
+COPY $focus_chuck $focus_2x2_chuck_1
+GOTO @SURVEY_PART
+
+@STATION_2 COPY $theta_chuck $theta_chuck_2
+COPY $top_pin_chuck $top_pin_chuck_2
+COPY $focus_chuck $focus_2x2_chuck_2
+GOTO @SURVEY_PART
+
+@STATION_3 COPY $theta_chuck $theta_chuck_3
+COPY $top_pin_chuck $top_pin_chuck_3
+COPY $focus_chuck $focus_2x2_chuck_3
+GOTO @SURVEY_PART
+
+@STATION_4 COPY $theta_chuck $theta_chuck_4
+COPY $top_pin_chuck $top_pin_chuck_4
+COPY $focus_chuck $focus_2x2_chuck_4
+
+@SURVEY_PART PRINT "Surveying module on chuck %d" $station
+CHOICEPOPUP $precise "Precise (corner-to-corner) or fast (pad center)?" "Precise" "Fast"
+
+ADD $hdi_pad_1 $bond_pad_1 $hdi_offset
+ADD $hdi_pad_1 $hdi_pad_1 $top_pin_2x2_hdi_launch
+ADD $angle $theta_chuck $hdi_angle
+CALL @MOVEIT $hdi_pad_1 $top_pin_2x2_hdi_launch $top_pin_chuck $angle -> $find_pad_1
+COPY $find_pad_1 {$find_pad_1.x,$find_pad_1.y,$focus_chuck}
+SUB $find_pad_1 $find_pad_1 {0.000,0.000,$hdi_thickness}
+COPY $safe_pad_1 {$find_pad_1.x,$find_pad_1.y,$safe_z}
+MOVETO $safe_pad_1 100
+
+@STEP_PAD CHOICEPOPUP $choice "Survey HDI bond pad 1" "Yes, continue" "No, abort"
+GOTOIFN @STEP_ABORT $choice
+MOVETO $find_pad_1 10
+CALL @GET_HDI_PAD 1 $find_pad_1 -> $survey_pad_1
+
+SUB $chip_pad_1 $survey_pad_1 {$wire_bond_length,0.0,0.0}
+COPY $chip_pad_1 {$chip_pad_1.x,$chip_pad_1.y,$focus_chuck}
+SUB $chip_pad_1 $chip_pad_1 {0.000,0.000,$roc_thickness}
+
+@STEP_PAD CHOICEPOPUP $choice "Survey chip bond pad 1" "Yes, continue" "No, abort"
+GOTOIFN @STEP_NOVAC $choice
+MOVETO $chip_pad_1 10
+CALL @GET_CHIP_PAD 1 $chip_pad_1 -> $survey_other_1
+
+ADD $hdi_pad_4 $bond_pad_4 $hdi_offset
+ADD $hdi_pad_4 $hdi_pad_4 $top_pin_2x2_hdi_launch
+ADD $angle $theta_chuck $hdi_angle
+CALL @MOVEIT $hdi_pad_4 $top_pin_2x2_hdi_launch $top_pin_chuck $angle -> $find_pad_4
+COPY $find_pad_4 {$find_pad_4.x,$find_pad_4.y,$focus_chuck}
+SUB $find_pad_4 $find_pad_4 {0.000,0.000,$hdi_thickness}
+COPY $safe_pad_4 {$find_pad_4.x,$find_pad_4.y,$safe_z}
+
+
+@STEP_PAD CHOICEPOPUP $choice "Survey HDI bond pad 4" "Yes, continue" "No, abort"
+GOTOIFN @STEP_NOVAC $choice
+MOVETO $find_pad_4 20
+CALL @GET_HDI_PAD 4 $find_pad_4 -> $survey_pad_4
+
+SUB $chip_pad_4 $survey_pad_4 {$wire_bond_length,0.0,0.0}
+COPY $chip_pad_4 {$chip_pad_4.x,$chip_pad_4.y,$focus_chuck}
+SUB $chip_pad_4 $chip_pad_4 {0.000,0.000,$roc_thickness}
+
+@STEP_PAD CHOICEPOPUP $choice "Survey chip bond pad 4" "Yes, continue" "No, abort"
+GOTOIFN @STEP_NOVAC $choice
+MOVETO $chip_pad_4 10
+CALL @GET_CHIP_PAD 4 $chip_pad_4 -> $survey_other_4
+
+#
+#  Top right corner
+#
+ADD $hdi_pad_5 $bond_pad_5 $hdi_offset
+ADD $hdi_pad_5 $hdi_pad_5 $top_pin_2x2_hdi_launch
+ADD $angle $theta_chuck $hdi_angle
+CALL @MOVEIT $hdi_pad_5 $top_pin_2x2_hdi_launch $top_pin_chuck $angle -> $find_pad_5
+COPY $find_pad_5 {$find_pad_5.x,$find_pad_5.y,$focus_chuck}
+SUB $find_pad_5 $find_pad_5 {0.000,0.000,$hdi_thickness}
+COPY $safe_pad_5 {$find_pad_5.x,$find_pad_5.y,$safe_z}
+
+CHOICEPOPUP $choice "Survey HDI bond pad 5" "Yes, continue" "No, abort"
+GOTOIFN @STEP_NOVAC $choice
+MOVETO $find_pad_5 20
+CALL @GET_HDI_PAD 5 $find_pad_5 -> $survey_pad_5
+
+ADD $chip_pad_5 $survey_pad_5 {$wire_bond_length,0.0,0.0}
+COPY $chip_pad_5 {$chip_pad_5.x,$chip_pad_5.y,$focus_chuck}
+SUB $chip_pad_5 $chip_pad_5 {0.000,0.000,$roc_thickness}
+
+CHOICEPOPUP $choice "Survey chip bond pad 5" "Yes, continue" "No, abort"
+GOTOIFN @STEP_NOVAC $choice
+MOVETO $chip_pad_5 10
+CALL @GET_CHIP_PAD 5 $chip_pad_5 -> $survey_other_5
+
+ADD $hdi_pad_8 $bond_pad_8 $hdi_offset
+ADD $hdi_pad_8 $hdi_pad_8 $top_pin_2x2_hdi_launch
+ADD $angle $theta_chuck $hdi_angle
+CALL @MOVEIT $hdi_pad_8 $top_pin_2x2_hdi_launch $top_pin_chuck $angle -> $find_pad_8
+COPY $find_pad_8 {$find_pad_8.x,$find_pad_8.y,$focus_chuck}
+SUB $find_pad_8 $find_pad_8 {0.000,0.000,$hdi_thickness}
+COPY $safe_pad_8 {$find_pad_8.x,$find_pad_8.y,$safe_z}
+
+CHOICEPOPUP $choice "Survey HDI bond pad 8" "Yes, continue" "No, abort"
+GOTOIFN @STEP_NOVAC $choice
+MOVETO $find_pad_8 20
+CALL @GET_HDI_PAD 8 $find_pad_8 -> $survey_pad_8
+
+ADD $chip_pad_8 $survey_pad_8 {$wire_bond_length,0.0,0.0}
+COPY $chip_pad_8 {$chip_pad_8.x,$chip_pad_8.y,$focus_chuck}
+SUB $chip_pad_8 $chip_pad_8 {0.000,0.000,$roc_thickness}
+
+CHOICEPOPUP $choice "Survey chip bond pad 8" "Yes, continue" "No, abort"
+GOTOIFN @STEP_NOVAC $choice
+MOVETO $chip_pad_8 10
+CALL @GET_CHIP_PAD 8 $chip_pad_8 ->  $survey_other_8
+
+ADD $avg_pad_15 $survey_pad_1 $survey_pad_5
+ADD $avg_pad_15 $avg_pad_15 {0.100,0.000,0.000}
+MUL $avg_pad_15 $avg_pad_15 {0.5,0.5,0.0}
+ADD $avg_pad_48 $survey_pad_4 $survey_pad_8
+ADD $avg_pad_48 $avg_pad_48 {-0.100,0.000,0.000}
+MUL $avg_pad_48 $avg_pad_48 {0.5,0.5,0.0}
+SUB $avg_hdi_axis $avg_pad_48 $avg_pad_15
+CALL @UNIT $avg_hdi_axis -> $hdi_u
+ATAN2 $hdi_rot $hdi_u.y $hdi_u.x
+MUL $hdi_rot $hdi_rot -1.000
+PRINT "HDI rotation angle = %f deg" $hdi_rot
+
+ADD $avg_chip_15 $survey_other_1 $survey_other_5
+MUL $avg_chip_15 $avg_chip_15 {0.5,0.5,0.0}
+ADD $avg_chip_48 $survey_other_4 $survey_other_8
+MUL $avg_chip_48 $avg_chip_48 {0.5,0.5,0.0}
+SUB $avg_chip_axis $avg_chip_48 $avg_chip_15
+CALL @UNIT $avg_chip_axis -> $chip_u
+ATAN2 $chip_rot $chip_u.y $chip_u.x
+MUL $chip_rot $chip_rot -1.000
+PRINT "Chip rotation angle = %f deg" $chip_rot
+
+SUB $delta_pad_1 $survey_pad_1 $survey_other_1
+CALL @DOT $delta_pad_1 $hdi_u -> $slide_1
+PRINT "U1A HDI pad = %v mm" $survey_pad_1
+PRINT "   bond pad = %v mm" $survey_other_1
+PRINT "Wire bond length (U1A - top left) = %f mm (%f mm nominal)" $delta_pad_1.x $nominal_pad_1.x
+PRINT "Slide = %f mm (%f mm nominal)" $slide_1 $nominal_pad_1.y
+
+SUB $delta_pad_4 $survey_pad_4 $survey_other_4
+CALL @DOT $delta_pad_4 $hdi_u -> $slide_4
+PRINT "U1B HDI pad = %v mm" $survey_pad_4
+PRINT "   bond pad = %v mm" $survey_other_4
+PRINT "Wire bond length (U1B - bottom left) = %f mm (%f mm nominal)" $delta_pad_4.x $nominal_pad_4.x
+PRINT "Slide = %f mm (%f mm nominal)" $slide_4 $nominal_pad_4.y
+
+SUB $delta_pad_5 $survey_pad_5 $survey_other_5
+CALL @DOT $delta_pad_5 $hdi_u -> $slide_5
+PRINT "U1C HDI pad = %v mm" $survey_pad_5
+PRINT "   bond pad = %v mm" $survey_other_5
+PRINT "Wire bond length (U1C - top right) = %f mm (%f mm nominal)" $delta_pad_5.x $nominal_pad_5.x
+PRINT "Slide = %f mm (%f mm nominal)" $slide_5 $nominal_pad_5.y
+
+SUB $delta_pad_8 $survey_pad_8 $survey_other_8
+CALL @DOT $delta_pad_8 $hdi_u -> $slide_8
+PRINT "U1D HDI pad = %v mm" $survey_pad_8
+PRINT "   bond pad = %v mm" $survey_other_8
+PRINT "Wire bond length (U1D - bottom right) = %f mm (%f mm nominal)" $delta_pad_8.x $nominal_pad_8.x
+PRINT "Slide = %f mm (%f mm nominal)" $slide_8 $nominal_pad_8.y
+
+ATAN2 $angle_hdi $hdi_u.y $hdi_u.x
+MUL $angle_hdi $angle_hdi -1.000
+SUB $left_u $survey_other_4 $survey_other_1
+ATAN2 $angle_left $left_u.y $left_u.x
+MUL $angle_left $angle_left -1.000
+SUB $delta_left $angle_left $angle_hdi
+PRINT "Angular deviation (left) = %f deg" $delta_left
+
+SUB $right_u $survey_other_8 $survey_other_5
+ATAN2 $angle_right $right_u.y $right_u.x
+MUL $angle_right $angle_right -1.000
+SUB $delta_right $angle_right $angle_hdi
+PRINT "Angular deviation (right) = %f deg" $delta_right
+
+COPY $wire_bond_1 {$delta_pad_1.x,$slide_1,0.0}
+COPY $wire_bond_4 {$delta_pad_4.x,$slide_4,0.0}
+COPY $wire_bond_5 {$delta_pad_5.x,$slide_5,0.0}
+COPY $wire_bond_8 {$delta_pad_8.x,$slide_8,0.0}
+
+SUB $delta_slide_1 $slide_1 $nominal_pad_1.y
+SUB $delta_slide_4 $slide_4 $nominal_pad_4.y
+SUB $delta_slide_5 $slide_5 $nominal_pad_5.y
+SUB $delta_slide_8 $slide_8 $nominal_pad_8.y
+ADD $avg_slide $delta_slide_1 $delta_slide_4
+ADD $avg_slide $avg_slide $delta_slide_5
+ADD $avg_slide $avg_slide $delta_slide_8
+MUL $avg_slide $avg_slide 0.25
+SUB $delta_shimmy_1 $delta_pad_1.x $nominal_pad_1.x
+SUB $delta_shimmy_4 $delta_pad_4.x $nominal_pad_4.x
+SUB $delta_shimmy_5 $delta_pad_5.x $nominal_pad_5.x
+SUB $delta_shimmy_8 $delta_pad_8.x $nominal_pad_8.x
+ADD $avg_shimmy $delta_shimmy_1 $delta_shimmy_4
+ADD $avg_shimmy $avg_shimmy $delta_shimmy_5
+ADD $avg_shimmy $avg_shimmy $delta_shimmy_8
+MUL $avg_shimmy $avg_shimmy 0.25
+PRINT "      wire bond pad 1 = %v mm" $wire_bond_1
+PRINT "      wire bond pad 4 = %v mm" $wire_bond_4 
+PRINT "      wire bond pad 5 = %v mm" $wire_bond_5 
+PRINT "      wire bond pad 8 = %v mm" $wire_bond_8
+PRINT "   shimmy/slide pad 1 = %f / %f mm" $delta_shimmy_1 $delta_slide_1
+PRINT "   shimmy/slide pad 4 = %f / %f mm" $delta_shimmy_4 $delta_slide_4
+PRINT "   shimmy/slide pad 5 = %f / %f mm" $delta_shimmy_5 $delta_slide_5
+PRINT "   shimmy/slide pad 8 = %f / %f mm" $delta_shimmy_8 $delta_slide_8
+PRINT "Average shimmy = %f mm" $avg_shimmy
+PRINT "Average slide = %f mm" $avg_slide
+
+@STEP_NOVAC CHOICEPOPUP $choice "Turn off chuck vacuum?" "Yes, turn it off" "No, leave it on"
+GOTOIFN @STEP_END $choice
+
+PRINT "Turning off vacuum on chuck %d" $station
+SETVAC croc2x2_chuck_{$station}_tl 0
+SETVAC croc2x2_chuck_{$station}_bl 0
+SETVAC croc2x2_chuck_{$station}_tr 0
+SETVAC croc2x2_chuck_{$station}_br 0
+
+@STEP_END HOME
+END
+
+@STEP_ABORT GETPOS $current_pos
+COPY $safe_z_pos {$current_pos.x,$current_pos.y,10.0}
+MOVETO $safe_z_pos 5
+SETVAC croc_weight_0 0
+SETVAC croc_launchHDI 0
+HOME
+END
+
+@ROTATE(vec,angle)
+  SIN $sinth $angle
+  COS $costh $angle
+  MUL $dxx $vec.x $costh
+  MUL $dxy $vec.y $sinth
+  MUL $dyx $vec.x $sinth
+  MUL $dyy $vec.y $costh
+  COPY $vec {$dxx,$dyy,$vec.z}
+  SUB $vec $vec {$dxy,0.0,0.0}
+  ADD $vec $vec {0.0,$dyx,0.0}
+  RETURN $vec
+
+@MOVEIT(vec,up,down,angle)
+  SUB $dx $vec $up
+  SIN $sinth $angle
+  COS $costh $angle
+  MUL $dxx $dx.x $costh
+  MUL $dxy $dx.y $sinth
+  MUL $dyx $dx.x $sinth
+  MUL $dyy $dx.y $costh
+  COPY $dy {$dxx,$dyy,0.0}
+  SUB $dy $dy {$dxy,0.0,0.0}
+  ADD $dy $dy {0.0,$dyx,0.0}
+  ADD $dy $dy $down
+  COPY $moved {$dy.x,$dy.y,$down.z}
+  RETURN $moved
+
+@UNIT(vec)
+  ABS $len $vec
+  INVERT $rlen $len
+  MUL $u $vec {$rlen,$rlen,0.0}
+  RETURN $u
+
+@DOT(vec1,vec2)
+  MUL $v12 $vec1 $vec2
+  ADD $v $v12.x $v12.y
+  RETURN $v
+  
+@GET_HDI_PAD(pad,exp)
+  GOTOIF @PRECISE_HDI $precise
+  CHOICEPOPUP $junk "Survey center of HDI bond pad" "okay" "continue"
+  VIDEO
+  GETPOS $vec
+  PRINT "Surveyed HDI pad %d (fast) = %v mm" $pad $vec
+  RETURN $vec
+@PRECISE_HDI
+  CHOICEPOPUP $junk "Survey bottom left corner of HDI bond pad" "okay" "continue"
+  VIDEO
+  GETPOS $bl
+  CHOICEPOPUP $junk "Survey top right corner of HDI bond pad" "okay" "continue"
+  VIDEO
+  GETPOS $tr
+  ADD $vec $tr $bl
+  MUL $vec $vec {0.5,0.5,0.5}
+  PRINT "Surveyed HDI pad %d = %v mm" $pad $vec
+  RETURN $vec
+
+@GET_CHIP_PAD(pad,exp)
+  GOTOIF @PRECISE_CHIP $precise
+  CHOICEPOPUP $junk "Survey center of chip bond pad" "okay" "continue"
+  VIDEO
+  GETPOS $vec
+  PRINT "Surveyed chip pad %d (fast) = %v mm" $pad $vec
+  RETURN $vec
+@PRECISE_CHIP
+  CHOICEPOPUP $junk "Survey bottom left corner of chip bond pad" "okay" "continue"
+  VIDEO
+  GETPOS $bl
+  CHOICEPOPUP $junk "Survey top right corner of chip bond pad" "okay" "continue"
+  VIDEO
+  GETPOS $tr
+  ADD $vec $tr $bl
+  MUL $vec $vec {0.5,0.5,0.5}
+  PRINT "Surveyed chip pad %d = %v mm" $pad $vec
+  RETURN $vec

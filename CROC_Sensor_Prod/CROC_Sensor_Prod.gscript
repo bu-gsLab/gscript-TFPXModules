@@ -1,0 +1,186 @@
+VERSION v2.7
+SETLOG TFPX_CROC_Sensor_Prod_{timestamp}.txt
+CLEARLOG
+LOADCONFIG
+LOADCONFIG "" Scripts\TFPXModules\CROC_Sensor_Prod\Params.txt
+LOADCONFIG "" Config\TFPX\Site_Config.txt
+
+DIALOG Scripts\TFPXModules\CROC_Sensor_Prod\Assembly_Setup_Dialog.ini
+
+HOME if-needed
+
+PRINT "Assembly Start"
+
+COPY $chuck_idx -1
+@MAIN_ASSY_LOOP_START
+    INC $chuck_idx
+    GOTOIF @MAIN_ASSY_LOOP_END `$chuck_idx>4`
+    GOTOIFN @MAIN_ASSY_LOOP_START &enabled_{$chuck_idx}
+    
+    PRINT "Begin Assembly of Module SH%d on chuck %d" &id_{$chuck_idx} $chuck_idx
+    #TODO: Replace below with a DIALOG showing a picture of the correct staging.
+    ALERT "Please stage the BBM & HDI for the assembly on chuck {$chuck_idx}" "ok!"
+    
+    SETVAC staging_BBM_{$mod_type}x2 1
+    SETVAC staging_HDI_{$mod_type}x2 1
+    
+    PRINT "Begin survey of HDI"
+    CALL @SURVEY_STAGED_PART 1 -> $hdi_staged_pos $hdi_staged_rot
+    
+    PRINT "Begin survey of BBM"
+    CALL @SURVEY_STAGED_PART 2 -> $bbm_staged_pos $bbm_staged_rot
+    
+    ADD $hdi_target_pos $hdi_staged_pos &geometry.HDI.{$mod_type}x2.chuck{$chuck_idx}.trans.pos
+    # BBM & HDI target rotations are matched
+    COMPOSE $target_rot $hdi_staged_rot &geometry.HDI.{$mod_type}x2.chuck{$chuck_idx}.trans.rot
+    
+    SUB $bbm_target_pos $hdi_target_pos &geometry.HDI.{$mod_type}x2.rev{$mod_rev}.center_offset
+    
+    FLEXWRITE record.bbm_target_pos $bbm_target_pos
+    FLEXWRITE record.bbm_target_rot $target_rot
+    FLEXWRITE record.hdi_target_pos $hdi_target_pos
+    FLEXWRITE record.hdi_target_rot $target_rot
+    COPY $mod_id &id_{$chuck_idx}
+    SAVESTATE record "build_record_SH{$mod_id}.txt"
+	
+    # Hack due to different capitalization between Purdue scripts & gScript expectation of
+    # tool name in PICKPART & PLACEPART
+    COPY &geometry.picker_tool.center_offset &geometry.PICKER_TOOL.center_offset
+    LOADTOOL picker_tool
+    PICKPART $bbm_staged_pos $bbm_staged_rot staging_BBM_{$mod_type}x2
+    PLACEPART $bbm_target_pos $target_rot {$mod_type}x2_chuck{$chuck_idx}
+    UNLOADTOOL
+    
+    CHOICEPOPUP $_ "Please place vacuum tool number {$chuck_idx} on HDI." "ok!" "ok!"
+    SETVAC {$mod_type}x2_vactool{$chuck_idx} 1
+    WAIT 500 # ms
+    SETVAC staging_HDI_{$mod_type}x2 0
+	
+    ALERT "Use vacuum tool to flip over HDI and place on glue application chuck"
+    
+    ALERT "Apply glue to bottom of HDI using stencil"
+
+    ALERT "Place HDI on BBM on chuck {$chuck_idx} using alignment pins"
+	
+    PRINT "Assembly completed for Module SH%04d on chuck %d" &id_{$chuck_idx} $chuck_idx
+
+	
+    GOTO @MAIN_ASSY_LOOP_START
+@MAIN_ASSY_LOOP_END
+
+PRINT "Assembly Sequence Completed"
+MOVENAME home
+END
+
+@SURVEY_STAGED_PART(part_id)
+    # Arguments:
+    #   part_id=1 => HDI
+    #   part_id=2 => BBM
+    # Returns
+    #  $pos - center of part
+    #  $rot - quaternion of part orientation w.r.t gantry axes
+
+    SETLIGHT 40
+
+    GOTOIF @SSP_HDI `$part_id==1`
+    GOTOIF @SSP_BBM `$part_id==2`
+    
+    @SSP_HDI
+      COPY $pos_default &geometry.HDI.{$mod_type}x2.rev{$mod_rev}.staging.pos
+      COPY $rot_default &geometry.HDI.{$mod_type}x2.rev{$mod_rev}.staging.rot
+    GOTO @SSP_END_LOAD
+
+    @SSP_BBM
+      COPY $pos_default &geometry.BBM.{$mod_type}x2.rev{$mod_rev}.staging.pos
+      COPY $rot_default &geometry.BBM.{$mod_type}x2.rev{$mod_rev}.staging.rot
+    GOTO @SSP_END_LOAD
+    @SSP_END_LOAD
+
+    CALL @SURVEY_PART $pos_default $rot_default $part_id -> $pos $rot
+    RETURN $pos $rot
+
+
+@SURVEY_PART(pos_default,rot_default,part_id)
+    # Arguments:
+    #  $chuck_num - 
+    #  $pos_num - 
+    #   part_id=1 => HDI
+    #   part_id=2 => BBM
+    # Returns
+    #  $pos - center of part
+    #  $phi - rotation of part in x-y plane
+
+    GOTOIF @SP_HDI `$part_id==1`
+    GOTOIF @SP_BBM `$part_id==2`
+    
+    @SP_HDI
+      COPY $tr_local &geometry.HDI.{$mod_type}x2.rev{$mod_rev}.fid_tr  
+      COPY $tl_local &geometry.HDI.{$mod_type}x2.rev{$mod_rev}.fid_tl
+      COPY $bl_local &geometry.HDI.{$mod_type}x2.rev{$mod_rev}.fid_bl
+      COPY $br_local &geometry.HDI.{$mod_type}x2.rev{$mod_rev}.fid_br
+    GOTO @SP_END_LOAD
+    
+    @SP_BBM
+      COPY $tr_local &geometry.BBM.{$mod_type}x2.rev{$mod_rev}.fid_tr  
+      COPY $tl_local &geometry.BBM.{$mod_type}x2.rev{$mod_rev}.fid_tl
+      COPY $bl_local &geometry.BBM.{$mod_type}x2.rev{$mod_rev}.fid_bl
+      COPY $br_local &geometry.BBM.{$mod_type}x2.rev{$mod_rev}.fid_br
+    GOTO @SP_END_LOAD
+    
+    @SP_END_LOAD
+    #converts the local coordinates to global gantry coordinates using start location and orientation
+    TRANSFORML2G $tr_global $tr_local $pos_default $rot_default
+    TRANSFORML2G $tl_global $tl_local $pos_default $rot_default
+    TRANSFORML2G $bl_global $bl_local $pos_default $rot_default
+    TRANSFORML2G $br_global $br_local $pos_default $rot_default
+
+    #this is to get corrected centers and orientation, the code above gives general area
+    CALL @ACQUIREFIDUCIAL $tr_global $part_id 1 -> $tr_corrected
+    CALL @ACQUIREFIDUCIAL $br_global $part_id 2 -> $br_corrected
+    CALL @ACQUIREFIDUCIAL $tl_global $part_id 4 -> $tl_corrected
+    CALL @ACQUIREFIDUCIAL $bl_global $part_id 3 -> $bl_corrected
+
+    # Turns measured corners or fiducials into center and orientation
+    GOTOIF @FIT_HDI `$part_id==1`
+    GOTOIF @FIT_BBM `$part_id==2`
+
+    # TODO: Check Fit Residual to ensure is within tolerance
+    @FIT_HDI
+      FIT $pos $rot $_ HDI.{$mod_type}x2.rev{$mod_rev} $tr_corrected $br_corrected $bl_corrected $tl_corrected
+      GOTO @FINISH_SURVEY
+    @FIT_BBM
+      FIT $pos $rot $_ BBM.{$mod_type}x2.rev{$mod_rev} $tr_corrected $br_corrected $bl_corrected $tl_corrected
+      GOTO @FINISH_SURVEY
+
+    @FINISH_SURVEY
+    PRINT "Survey complete. \n\tPosition=%v\n\tRotation=%r deg" $pos $rot
+    RETURN $pos $rot
+
+@ACQUIREFIDUCIAL(start_pos,part_id,loc)
+    # Arguments:
+    #  $start_pos - Position to initially search for the fiducial
+    #  $piece - PCB or ETROC, 1 or 2 respectively
+    #  $loc - tr == 1, br == 2, bl == 3, tl == 4
+    MOVETO $start_pos 100
+
+    GOTO @manual_fiducial_acquisition # Remove after implementing pattern recognition
+    COPY &vision.autofocus.step_size 0.1
+    AUTOFOCUS $_ 1 "" autoclose
+
+    SETERRORMODE setvar
+    WAIT 50
+    
+    #TODO: Find correct organization of fiducial parameters based on actual markers
+    # e.g. Are all fiducials the same or are, say, top-left and bottom-left different
+    FINDFID $fid_position etl_throughput_etroc
+    
+    
+    GOTOIF @manual_fiducial_acquisition $ERR
+    SETERRORMODE default
+    RETURN $fid_position
+    
+    @manual_fiducial_acquisition
+    SETERRORMODE default
+    VIDEO
+    getpos $fid_position
+    RETURN $fid_position

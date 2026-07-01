@@ -1,0 +1,39 @@
+#Docs:
+#  This file contains site-specific calibrations required for assembly of
+#  TFPX CROC modules. It should be copied to Config/TFPX/Site_Config.txt in
+#  your project directory so it can be properly loaded by the assembly script
+
+
+###### BBM Staging Chucks
+vacuum.staging_BBM_1x2: 1
+geometry.BBM.1x2.rev1.staging.pos: {0,0,0}
+geometry.BBM.1x2.rev1.staging.rot: {0,0,0,1}
+
+vacuum.staging_BBM_2x2: 1
+geometry.BBM.2x2.rev1.staging.pos: {0,0,0}
+geometry.BBM.2x2.rev1.staging.rot: {0,0,0,1}
+
+###### HDI Staging Chucks
+
+vacuum.staging_HDI_1x2: 1
+geometry.HDI.1x2.rev0.staging.pos: {0,0,0}
+geometry.HDI.1x2.rev0.staging.rot: {0,0,0,1}
+
+vacuum.staging_HDI_2x2: 1
+geometry.HDI.2x2.rev0.staging.pos: {0,0,0}
+geometry.HDI.2x2.rev0.staging.rot: {0,0,0,1}
+
+###### 1x2 Assembly Chucks
+
+### Chuck 0
+vacuum.1x2_chuck0: 1
+vacuum.1x2_vactool0: 1
+vacuum.2x2_chuck0: 1
+vacuum.2x2_vactool0: 1
+## HDI Translation Vectors
+# - Translation is (currently) revision independent
+# - Translation must include stacking height of BBM
+geometry.HDI.1x2.chuck0.trans.pos: {0,0,0}
+geometry.HDI.1x2.chuck0.trans.rot: {0,0,0,1}
+geometry.HDI.2x2.chuck0.trans.pos: {0,0,0}
+geometry.HDI.2x2.chuck0.trans.rot: {0,0,0,1}

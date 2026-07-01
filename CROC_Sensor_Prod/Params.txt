@@ -1,0 +1,39 @@
+#Docs:
+#  This file contains site-agnostic parameters for the assembly of both 1x2 and 2x2
+#  TFPX CROC-Sensor modules. Primarily this is information related to the geometry of the
+#  parts, their target alignment, and configuration for automatic pattern recognition
+
+
+#TODO: populate below with correct values based on part drawings and/or measurements
+
+###### 1x2, Rev. 0 aka Thermal Mockups
+
+geometry.BBM.1x2.rev0.fid_tl: {-10,-10,0}
+geometry.BBM.1x2.rev0.fid_tr: {10,-10,0}
+geometry.BBM.1x2.rev0.fid_bl: {-10,10,0}
+geometry.BBM.1x2.rev0.fid_br: {10,10,0}
+
+geometry.HDI.1x2.rev0.fid_tl: {-10,-10,0}
+geometry.HDI.1x2.rev0.fid_tr: {10,-10,0}
+geometry.HDI.1x2.rev0.fid_bl: {-10,10,0}
+geometry.HDI.1x2.rev0.fid_br: {10,10,0}
+
+# z-component is center_offset is the HDI thickness
+geometry.HDI.1x2.rev0.center_offset: {0,0,-1}
+
+###### 2x2, Rev. 0 aka Thermal Mockups
+
+geometry.HDI.2x2.rev0.fid_tl: {-10,-10,0}
+geometry.HDI.2x2.rev0.fid_tr: {10,-10,0}
+geometry.HDI.2x2.rev0.fid_bl: {-10,10,0}
+geometry.HDI.2x2.rev0.fid_br: {10,10,0}
+
+geometry.BBM.2x2.rev0.fid_tl: {-10,-10,0}
+geometry.BBM.2x2.rev0.fid_tr: {10,-10,0}
+geometry.BBM.2x2.rev0.fid_bl: {-10,10,0}
+geometry.BBM.2x2.rev0.fid_br: {10,10,0}
+
+# z-component is center_offset is the HDI thickness
+# Oriented so this is the center of the HDI w.r.t the 
+# center of the BBM
+geometry.HDI.2x2.rev0.center_offset: {0,0,-1}

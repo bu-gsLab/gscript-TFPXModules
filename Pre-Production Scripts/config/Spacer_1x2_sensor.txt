@@ -1,0 +1,1 @@
+reference_image.hdi_fiducial: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Spacer_1x2_sensor\hdi_fiducial.png"
