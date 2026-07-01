@@ -1,0 +1,27 @@
+reference_image.HDI_fiducial_1_BL: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\HDI_fiducial_1_BL.png"
+
+reference_image.HDI_fiducial_1_TR: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\HDI_fiducial_1_TR.png"
+
+reference_image.HDI_fiducial_2_BL: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\HDI_fiducial_2_BL.png"
+
+reference_image.HDI_fiducial_2_TR: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\HDI_fiducial_2_TR.png"
+
+reference_image.HDI_fiducial_3_BL: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\HDI_fiducial_3_BL.png"
+
+reference_image.HDI_fiducial_3_TR: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\HDI_fiducial_3_TR.png"
+
+reference_image.HDI_fiducial_4_BL: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\HDI_fiducial_4_BL.png"
+
+reference_image.HDI_fiducial_4_TR: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\HDI_fiducial_4_TR.png"
+
+reference_image.ROC_fiducial_1: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\ROC_fiducial_1.png"
+
+reference_image.ROC_fiducial_2: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\ROC_fiducial_2.png"
+
+reference_image.ROC_fiducial_3: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\ROC_fiducial_3.png"
+
+reference_image.ROC_fiducial_4: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\ROC_fiducial_4.png"
+
+reference_image.glue_survey_preimage: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\glue_survey_preimage.png"
+
+reference_image.sensor_height: "Scripts\TFPXModules\Pre-Production Scripts\ref_images\Assemble_1x2_sensor\sensor_height.png"

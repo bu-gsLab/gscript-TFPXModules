@@ -1,0 +1,279 @@
+# This script installs a spacer on an assembled 2x2 module
+#
+# Version 1.00 - M Jones - October 14, 2025
+#
+
+LOADCONFIG
+LOADCONFIG "" "Config\TFPX\CROC1x2_Site_Config.txt"
+LOADCONFIG "" "Scripts\TFPXModules\Pre-Production Scripts\config\Spacer_1x2_sensor.txt"
+HOME if-needed
+
+PRINT "Spacer 1x2 Version 1.00 running..."
+SETLOG "LOG_Spacer_1x2.txt"
+CLEARLOG
+
+SETVAC gantry_head_outer 0
+SETVAC gantry_head_inner 0
+SETVAC croc_launchHDI 0
+
+#
+#  These are determined from the Initial_Gantry_Survey script
+#
+FLEXREAD $bolt_hole_origin bolt_hole_origin {-83.365090,625.414110,92.520000}
+FLEXREAD $top_pin_1x2_hdi_launch top_pin_1x2_hdi_launch {170.018828,516.864208,64.280000}
+FLEXREAD $bottom_pin_1x2_hdi_launch bottom_pin_1x2_hdi_launch {170.115321,581.965337,64.104000}
+FLEXREAD $theta_1x2_hdi_launch theta_1x2_hdi_launch -0.087826
+#
+# These are for the 1x2 chucks
+#
+FLEXREAD $top_pin_chuck_0 top_pin_chuck_0 {70.196240,516.672126,61.451700}
+FLEXREAD $top_pin_chuck_1 top_pin_chuck_1 {70.862935,364.169864,61.231700}
+FLEXREAD $top_pin_chuck_2 top_pin_chuck_2 {120.322618,364.555026,60.394200}
+FLEXREAD $top_pin_chuck_3 top_pin_chuck_3 {170.397701,364.147901,60.901700}
+FLEXREAD $top_pin_chuck_4 top_pin_chuck_4 {219.931859,364.834770,60.831700}
+FLEXREAD $focus_1x2_hdi_launch focus_1x2_hdi_launch 73.470000
+FLEXREAD $focus_1x2_chip_launch focus_1x2_chip_launch 73.470000
+FLEXREAD $focus_1x2_chuck_0 focus_1x2_chuck_0 67.120000
+FLEXREAD $focus_1x2_chuck_1 focus_1x2_chuck_1 67.074999
+FLEXREAD $focus_1x2_chuck_2 focus_1x2_chuck_2 67.090000
+FLEXREAD $focus_1x2_chuck_3 focus_1x2_chuck_3 67.085000
+FLEXREAD $focus_1x2_chuck_4 focus_1x2_chuck_4 67.100000
+
+FLEXREAD $ghco ghco {0.836778,101.910113,-3.984000}
+
+#
+#  This is for the small 1x2 spacer sucker tool, measured at BU November 7, 2025
+#
+FLEXREAD $small_ssco small_ssco {0.680517,105.374218,-5.563789}
+
+
+COPY $spacer_offset_0 {-8.606,14.020,7.240}
+COPY $spacer_tray_dx 17.10
+COPY $spacer_tray_dy 25.00
+ADD $spacer_offset_1 $spacer_offset_0 {$spacer_tray_dx,0,0}
+ADD $spacer_offset_2 $spacer_offset_0 {0,$spacer_tray_dy,0}
+ADD $spacer_offset_3 $spacer_offset_0 {$spacer_tray_dx,$spacer_tray_dy,0}
+
+COPY $fiducial_offset_0 {1.800,10.899,5.628}
+COPY $fiducial_offset_1 {7.600,52.199,5.628}
+COPY $spacer_hdi_offset {-4.402,-4.550,-2.0}
+COPY $module_thickness 0.57
+
+PRINT "Spacer position vector = %v mm" $spacer_hdi_offset
+
+@FIELD_CHUCK_SPACER_START
+  DIALOG "Scripts\TFPXModules\Pre-Production Scripts\spacer_dialog.ini"
+
+  COPY $num_chucks 0
+  COPY $num_spacers 0 
+
+  GOTOIF @USE_CHUCK_0_START $use_chuck_0
+  GOTOIFN @USE_CHUCK_0_END $use_chuck_0
+  @USE_CHUCK_0_START
+    INC $num_chucks
+  @USE_CHUCK_0_END
+
+  GOTOIF @USE_CHUCK_1_START $use_chuck_1
+  GOTOIFN @USE_CHUCK_1_END $use_chuck_1
+  @USE_CHUCK_1_START
+    INC $num_chucks
+  @USE_CHUCK_1_END
+
+  GOTOIF @USE_CHUCK_2_START $use_chuck_2
+  GOTOIFN @USE_CHUCK_2_END $use_chuck_2
+  @USE_CHUCK_2_START
+    INC $num_chucks
+  @USE_CHUCK_2_END
+
+  GOTOIF @USE_CHUCK_3_START $use_chuck_3
+  GOTOIFN @USE_CHUCK_3_END $use_chuck_3
+  @USE_CHUCK_3_START
+    INC $num_chucks
+  @USE_CHUCK_3_END
+
+  GOTOIF @USE_CHUCK_4_START $use_chuck_4
+  GOTOIFN @USE_CHUCK_4_END $use_chuck_4
+  @USE_CHUCK_4_START
+    INC $num_chucks
+  @USE_CHUCK_4_END
+
+  GOTOIF @USE_SPACER_0_START $use_spacer_0
+  GOTOIFN @USE_SPACER_0_END $use_spacer_0
+  @USE_SPACER_0_START
+    INC $num_spacers
+  @USE_SPACER_0_END
+
+  GOTOIF @USE_SPACER_1_START $use_spacer_1
+  GOTOIFN @USE_SPACER_1_END $use_spacer_1
+  @USE_SPACER_1_START
+    INC $num_spacers
+  @USE_SPACER_1_END
+
+  GOTOIF @USE_SPACER_2_START $use_spacer_2
+  GOTOIFN @USE_SPACER_2_END $use_spacer_2
+  @USE_SPACER_2_START
+    INC $num_spacers
+  @USE_SPACER_2_END
+
+  GOTOIF @USE_SPACER_3_START $use_spacer_3
+  GOTOIFN @USE_SPACER_3_END $use_spacer_3
+  @USE_SPACER_3_START
+    INC $num_spacers
+  @USE_SPACER_3_END
+
+  GOTOIF @FIELD_CHUCK_SPACER_END `$num_chucks==$num_spacers`
+
+  ALERT "Number of selected chucks does not match number of selected spacers, try again!"
+  GOTO FIELD_CHUCK_SPACER_START
+
+@FIELD_CHUCK_SPACER_END
+
+COPY $chuck_idx 0
+
+@HDI_SURVEY_LOOP_START
+
+  GOTOIF @SURVEY_HDI `$use_chuck_{$chuck_idx}`
+  INC $chuck_idx
+  GOTO @HDI_SURVEY_LOOP_START
+
+  @SURVEY_HDI
+  PRINT "Spacer will be installed on chuck %d." $chuck_idx
+  SETVAC croc_1x2_chuck_{$chuck_idx} 1
+
+  ADD $hdi_fiducial_0 $top_pin_chuck_{$chuck_idx} $fiducial_offset_0
+  COPY $hdi_fiducial_0 {$hdi_fiducial_0.x,$hdi_fiducial_0.y,$focus_chuck_{$chuck_idx}}
+  SUB $hdi_fiducial_0 $hdi_fiducial_0 {0,0,$module_thickness}
+  MOVETO $hdi_fiducial_0 75
+  CHOICEPOPUP $choice "Ready to survey first fiducial?" "Yes, continue" "No, abort"
+  GOTOIFN @ABORT_NOTOOL $choice
+  VIDEO
+  GETPOS $hdi_fiducial_0
+
+  ADD $hdi_fiducial_1 $top_pin_chuck $fiducial_offset_1
+  COPY $hdi_fiducial_1 {$hdi_fiducial_1.x,$hdi_fiducial_1.y,$focus_chuck}
+  SUB $hdi_fiducial_1 $hdi_fiducial_1 {0,0,$module_thickness}
+  MOVETO $hdi_fiducial_1 50
+  CHOICEPOPUP $choice "Ready to survey second fiducial?" "Yes, continue" "No, abort"
+  GOTOIFN @ABORT_NOTOOL $choice
+  VIDEO
+  GETPOS $hdi_fiducial_1
+
+  ADD $hdi_drop_point $hdi_fiducial_0 $hdi_fiducial_1
+  MUL $hdi_drop_point $hdi_drop_point {0.5,0.5,0.5}
+  ADD $hdi_drop_point_{$chuck_idx} $hdi_drop_point $spacer_hdi_offset
+  PRINT "Chuck {$chuck_idx}: Placing spacer at location %v mm" $hdi_drop_point_{$chuck_idx}
+
+  GOTOIF @HDI_SURVEY_LOOP_END `$chuck_idx==4`
+  INC $chuck_idx
+  GOTO @HDI_SURVEY_LOOP_START
+  
+@HDI_SURVEY_LOOP_END
+
+
+COPY $spacer_idx 0
+COPY $chuck_idx 0
+MOVENAME tool_rack_pos_1_out 100
+LOADTOOL spacer_tool
+MOVENAME croc_1x2_fixture
+
+@MOVE_SPACER_LOOP_START
+
+  GOTOIF @SPACER_VALID `$use_spacer_{$spacer_idx}`
+  INC $spacer_idx
+  GOTO @MOVE_SPACER_LOOP_START
+
+  @SPACER_VALID
+
+  GOTOIF @MOVE_SPACER `$use_chuck_{$chuck_idx}`
+  INC $chuck_idx
+  GOTO @SPACER_VALID
+
+  @MOVE_SPACER
+  COPY $spacer $spacer_idx
+  COPY $spacer_offset $spacer_offset_{$spacer_idx}
+  COPY $hdi_drop_point $hdi_drop_point_{$chuck_idx}
+
+  PRINT "Picking up spacer from position %d at %v mm." $spacer_idx $spacer_offset
+  ADD $spacer_point $top_pin_1x2_hdi_launch $spacer_offset
+  ADD $spacer_point $spacer_point $small_ssco
+  ADD $safe_spacer_point $spacer_point {0.0,0.0,-5.0}
+  COPY $safer_spacer_point {$spacer_point.x,$spacer_point.y,0.0}
+
+  MOVETO $safer_spacer_point 75
+
+  @PICKUP_SPACER MOVETO $safe_spacer_point 10
+  MOVETO $spacer_point 2
+
+  WAIT 2000
+  SETVAC gantry_head_inner 1
+  WAIT 2000
+
+  MOVETO $safe_spacer_point 2
+  CHOICEPOPUP $choice "Did it pick up the spacer?" "Yes, continue" "No, try again"
+  GOTOIFN @PICKUP_SPACER $choice
+
+  MOVETO $safer_spacer_point 10
+
+  ADD $hdi_drop_point $hdi_drop_point $small_ssco
+  ADD $safe_hdi_drop_point $hdi_drop_point {0,0,-5.0}
+  COPY $safer_hdi_drop_point {$hdi_drop_point.x,$hdi_drop_point.y,0.0}
+  MOVETO $safer_hdi_drop_point 75
+  MOVETO $safe_hdi_drop_point 10
+
+  MOVETO $hdi_drop_point 2
+  WAIT 2000
+  SETVAC gantry_head_inner 0
+  WAIT 2000
+  MOVETO $safe_hdi_drop_point 2
+
+  MOVETO $safer_hdi_drop_point 10
+  MOVENAME croc_1x2_fixture
+  SETVAC croc_1x2_chuck_{$chuck_idx} 0
+
+  GOTOIF @MOVE_SPACER_LOOP_END `$chuck_idx==4`
+  GOTOIF @MOVE_SPACER_LOOP_END `$spacer_idx==3`
+  GOTO @MOVE_SPACER_LOOP_START
+
+@MOVE_SPACER_LOOP_END
+
+
+MOVENAME tool_rack_pos_1_out 100
+UNLOADTOOL spacer_tool
+
+
+PRINT "All done..."
+HOME
+END
+
+@ABORT_NOTOOL
+PRINT "Aborting..."
+GETPOS $current_pos
+COPY $safe_z_pos {$current_pos.x,$current_pos.y,0.0}
+MOVETO $safe_z_pos 10
+HOME
+END
+
+@ABORT_TOOL
+PRINT "Unloading tool and aborting..."
+SETVAC gantry_head_inner 0
+GETPOS $current_pos
+COPY $safe_z_pos {$current_pos.x,$current_pos.y,0.0}
+MOVETO $safe_z_pos 10
+MOVENAME tool_rack_pos_1_out 100
+UNLOADTOOL cua_spacer_tool
+HOME
+END
+
+@ROTATE(vec,angle)
+  SIN $sinth $angle
+  COS $costh $angle
+  MUL $dxx $vec.x $costh
+  MUL $dxy $vec.y $sinth
+  MUL $dyx $vec.x $sinth
+  MUL $dyy $vec.y $costh
+  COPY $vec {$dxx,$dyy,$vec.z}
+  SUB $vec $vec {$dxy,0.0,0.0}
+  ADD $vec $vec {0.0,$dyx,0.0}
+  RETURN $vec
+
+
